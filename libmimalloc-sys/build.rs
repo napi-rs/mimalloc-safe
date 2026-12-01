@@ -80,17 +80,14 @@ fn main() {
         cmake_config.define("MI_LOCAL_DYNAMIC_TLS", "ON");
     }
 
-    // On macOS, mimalloc v3 defaults to a fixed TLS slot (TCB[108]/[109]) shared by
-    // every image, so a second statically-linked copy (e.g. another napi addon)
-    // adopts the first's per-thread heap and crashes. Force the thread-local model
-    // so each image gets its own `__thread` storage. Not PTHREADS: `mi_process_done`
-    // deletes the pthread key at exit while other threads may still be allocating.
+    // On macOS, use pthread keys for mimalloc v3. Each statically-linked copy
+    // (for example, another napi addon) gets its own keys, so the heaps stay
+    // isolated. Not LOCAL: macOS may allocate on the first access to a
+    // thread-local, which recurses into mimalloc with `override` (#130).
+    // From v3.7.2, mimalloc keeps the keys at exit if other threads are still
+    // running, so they can still allocate (#116).
     if env::var_os("CARGO_FEATURE_V3").is_some() && target_os == "macos" {
-        cmake_config
-            .define("MI_TLS_MODEL", "LOCAL")
-            // macOS may allocate on a thread-local's first access; guard against
-            // re-entering malloc until the process is initialized.
-            .define("MI_TLS_RECURSE_GUARD", "ON");
+        cmake_config.define("MI_TLS_MODEL", "PTHREADS");
     }
 
     // Android has execinfo.h even below API 33, where backtrace is unavailable.
