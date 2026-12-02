@@ -1,24 +1,25 @@
 fn main() {
     let mut cfg = ctest2::TestGenerator::new();
-    cfg.header("mimalloc.h")
-        .include(concat!(
+    if cfg!(feature = "v3") {
+        cfg.include(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../c_src/mimalloc3/include"
+        ))
+        .cfg("feature", Some("v3"));
+    } else {
+        cfg.include(concat!(
             env!("CARGO_MANIFEST_DIR"),
             "/../c_src/mimalloc/include"
-        ))
+        ));
+    }
+    cfg.header("mimalloc.h")
         .cfg("feature", Some("extended"))
         .fn_cname(|rust, link_name| link_name.unwrap_or(rust).to_string())
         // ignore whether or not the option enum is signed.
         .skip_signededness(|c| c.ends_with("_t") || c.ends_with("_e"))
-        .skip_fn(|c| {
-            cfg!(feature = "v3")
-                && (c.ends_with("mi_check_owned")
-                    || c.ends_with("heap_check_owned")
-                    || c.ends_with("mi_heap_contains_block")
-                    || c.ends_with("mi_heap_get_backing")
-                    || c.ends_with("mi_heap_get_default")
-                    || c.ends_with("mi_heap_set_default")
-                    || c.ends_with("mi_stats_merge"))
-        })
+        // In v3, `mi_heap_visit_blocks` takes a non-const `mi_heap_t*`, which
+        // has the same ABI.
+        .skip_fn(|c| cfg!(feature = "v3") && c == "mi_heap_visit_blocks")
         .type_name(|ty, _is_struct, _is_union| {
             match ty {
                 // Special cases. We do this to avoid having both

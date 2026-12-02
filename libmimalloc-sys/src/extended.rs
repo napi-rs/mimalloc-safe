@@ -229,10 +229,17 @@ extern "C" {
     /// resource usage by calling this every once in a while.
     pub fn mi_collect(force: bool);
 
+    #[cfg(not(feature = "v3"))]
     /// Checked free: If `p` came from mimalloc's heap (as decided by
     /// [`mi_is_in_heap_region`]), this is [`mi_free(p)`](crate::mi_free), but
     /// otherwise it is a no-op.
     pub fn mi_cfree(p: *mut c_void);
+
+    #[cfg(feature = "v3")]
+    /// Checked free: If `p` came from mimalloc's heap (as decided by
+    /// [`mi_is_in_heap_region`]), this is [`mi_free(p)`](crate::mi_free), but
+    /// otherwise it is a no-op. Returns `true` if `p` was freed.
+    pub fn mi_cfree(p: *mut c_void) -> bool;
 
     /// Returns true if this is a pointer into a memory region that has been
     /// reserved by the mimalloc heap.
@@ -525,6 +532,7 @@ pub const mi_option_reserve_huge_os_pages_at: mi_option_t = 8;
 /// Option (experimental) Reserve specified amount of OS memory at startup, e.g. "1g" or "512m".
 pub const mi_option_reserve_os_memory: mi_option_t = 9;
 
+#[cfg(not(feature = "v3"))]
 /// Option (experimental) the first N segments per thread are not eagerly committed (=1).
 pub const mi_option_eager_commit_delay: mi_option_t = 14;
 
@@ -543,6 +551,7 @@ pub const mi_option_max_errors: mi_option_t = 19;
 /// Option (experimental)
 pub const mi_option_max_warnings: mi_option_t = 20;
 
+#[cfg(not(feature = "v3"))]
 /// Option (experimental)
 pub const mi_option_max_segment_reclaim: mi_option_t = 21;
 
@@ -555,48 +564,109 @@ pub const mi_option_arena_reserve: mi_option_t = 23;
 /// Option (experimental)
 pub const mi_option_arena_purge_mult: mi_option_t = 24;
 
+#[cfg(not(feature = "v3"))]
 /// Option (experimental)
 pub const mi_option_purge_extend_delay: mi_option_t = 25;
 
+#[cfg(not(feature = "v3"))]
 /// Option (experimental)
 pub const mi_option_abandoned_reclaim_on_free: mi_option_t = 26;
 
+#[cfg(not(feature = "v3"))]
 /// Option (experimental)
 pub const mi_option_disallow_arena_alloc: mi_option_t = 27;
 
+#[cfg(not(feature = "v3"))]
 /// Option (experimental)
 pub const mi_option_retry_on_oom: mi_option_t = 28;
 
+#[cfg(not(feature = "v3"))]
 /// Option (experimental)
 pub const mi_option_visit_abandoned: mi_option_t = 29;
 
+#[cfg(not(feature = "v3"))]
 /// Option (experimental)
 pub const mi_option_guarded_min: mi_option_t = 30;
 
+#[cfg(not(feature = "v3"))]
 /// Option (experimental)
 pub const mi_option_guarded_max: mi_option_t = 31;
 
+#[cfg(not(feature = "v3"))]
 /// Option (experimental)
 pub const mi_option_guarded_precise: mi_option_t = 32;
 
+#[cfg(not(feature = "v3"))]
 /// Option (experimental)
 pub const mi_option_guarded_sample_rate: mi_option_t = 33;
 
+#[cfg(not(feature = "v3"))]
 /// Option (experimental)
 pub const mi_option_guarded_sample_seed: mi_option_t = 34;
 
+#[cfg(not(feature = "v3"))]
 /// Option (experimental)
 pub const mi_option_target_segments_per_thread: mi_option_t = 35;
 
+#[cfg(not(feature = "v3"))]
 /// Option (experimental)
 pub const mi_option_generic_collect: mi_option_t = 36;
 
+#[cfg(not(feature = "v3"))]
 /// Allow transparent huge pages? (=1) (on Android =0 by default).
 /// Set to 0 to disable THP for the process.
 pub const mi_option_allow_thp: mi_option_t = 37;
 
+#[cfg(not(feature = "v3"))]
 /// Last option.
 pub const _mi_option_last: mi_option_t = 38;
+
+// mimalloc v3 removed some of the options above and renumbered others.
+
+#[cfg(feature = "v3")]
+/// Option (experimental)
+pub const mi_option_disallow_arena_alloc: mi_option_t = 26;
+
+#[cfg(feature = "v3")]
+/// Option (experimental)
+pub const mi_option_retry_on_oom: mi_option_t = 27;
+
+#[cfg(feature = "v3")]
+/// Option (experimental)
+pub const mi_option_guarded_min: mi_option_t = 29;
+
+#[cfg(feature = "v3")]
+/// Option (experimental)
+pub const mi_option_guarded_max: mi_option_t = 30;
+
+#[cfg(feature = "v3")]
+/// Option (experimental)
+pub const mi_option_guarded_sample_rate: mi_option_t = 32;
+
+#[cfg(feature = "v3")]
+/// Option (experimental)
+pub const mi_option_guarded_sample_seed: mi_option_t = 33;
+
+#[cfg(feature = "v3")]
+/// Option (experimental)
+pub const mi_option_generic_collect: mi_option_t = 34;
+
+#[cfg(feature = "v3")]
+/// Option (experimental) Commit page memory on demand.
+pub const mi_option_page_commit_on_demand: mi_option_t = 40;
+
+#[cfg(feature = "v3")]
+/// Allow transparent huge pages: 0 disables THP for the process, 1 allows THP,
+/// and 2 allows THP and avoids splitting huge pages on purge.
+pub const mi_option_allow_thp: mi_option_t = 43;
+
+#[cfg(feature = "v3")]
+/// Option (experimental) Minimal purge size in KiB.
+pub const mi_option_arena_purge_min_size: mi_option_t = 44;
+
+#[cfg(feature = "v3")]
+/// Last option.
+pub const _mi_option_last: mi_option_t = 55;
 
 extern "C" {
     // Note: mi_option_{enable,disable} aren't exposed because they're redundant
@@ -689,6 +759,10 @@ extern "C" {
 /// ```
 pub enum mi_heap_t {}
 
+#[cfg(feature = "v3")]
+/// The part of a heap that belongs to one thread (a "theap"), in mimalloc v3.
+pub enum mi_theap_t {}
+
 /// An area of heap space contains blocks of a single size.
 ///
 /// The bytes in freed blocks are `committed - used`.
@@ -707,8 +781,12 @@ pub struct mi_heap_area_t {
     pub block_size: usize,
     /// Size in bytes of a full block including padding and metadata.
     pub full_block_size: usize,
+    #[cfg(not(feature = "v3"))]
     /// Heap tag associated with this area (see \a mi_heap_new_ex)
     pub heap_tag: c_int,
+    #[cfg(feature = "v3")]
+    /// Internal.
+    pub reserved1: *mut c_void,
 }
 
 /// Visitor function passed to [`mi_heap_visit_blocks`]
@@ -768,6 +846,31 @@ extern "C" {
     /// available for allocations. It cannot be destroyed or deleted except by
     /// exiting the thread.
     pub fn mi_heap_get_backing() -> *mut mi_heap_t;
+
+    #[cfg(feature = "v3")]
+    /// Get the calling thread's theap of `heap`. Creates the theap if the
+    /// thread has none yet.
+    pub fn mi_heap_theap(heap: *mut mi_heap_t) -> *mut mi_theap_t;
+
+    #[cfg(feature = "v3")]
+    /// Get the calling thread's default theap.
+    pub fn mi_theap_get_default() -> *mut mi_theap_t;
+
+    #[cfg(feature = "v3")]
+    /// Abandon the pages of `theap` and delete it. The heap and its live
+    /// blocks are kept. Call this only on the thread that owns `theap`.
+    pub fn mi_theap_delete(theap: *mut mi_theap_t);
+
+    #[cfg(feature = "v3")]
+    /// Abandon the pages of `theap`. The theap and its live blocks are kept.
+    /// Call this on the thread that owns `theap`, or while that thread is
+    /// outside mimalloc. No thread may delete the heap or `theap` during the
+    /// call.
+    pub fn mi_theap_quiescent_abandon(theap: *mut mi_theap_t);
+
+    #[cfg(feature = "v3")]
+    /// Try to purge the free arena memory now, instead of after the purge delay.
+    pub fn mi_arenas_purge();
 
     /// Release outstanding resources in a specific heap.
     ///
