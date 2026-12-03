@@ -1,6 +1,6 @@
 [package]
 name = "mimalloc-safe"
-version = "0.1.72"
+version = "0.2.0"
 authors = [
     "Octavian Oncescu <octavonce@gmail.com>",
     "Vincent Rouillé <vincent@speedy37.fr>",
