@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.2.0] - 2026-12-03
+
+### Bug Fixes
+
+- *(sys)* Update mimalloc3 to v3.7.2 and use PTHREADS TLS on macOS ([#131](https://github.com/napi-rs/mimalloc-safe/pull/131))
+- *(sys)* Use v3 option values and test v3 bindings against the v3 header ([#132](https://github.com/napi-rs/mimalloc-safe/pull/132))
 ## [0.1.67] - 2026-11-23
 
 ### Chore
