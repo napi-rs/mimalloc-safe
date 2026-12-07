@@ -850,6 +850,11 @@ extern "C" {
     #[cfg(feature = "v3")]
     /// Get the calling thread's theap of `heap`. Creates the theap if the
     /// thread has none yet.
+    pub fn mi_heap_get_theap(heap: *mut mi_heap_t) -> *mut mi_theap_t;
+
+    #[cfg(feature = "v3")]
+    /// The same as [`mi_heap_get_theap`]. mimalloc marks this name as
+    /// deprecated, so use [`mi_heap_get_theap`] in new code.
     pub fn mi_heap_theap(heap: *mut mi_heap_t) -> *mut mi_theap_t;
 
     #[cfg(feature = "v3")]
