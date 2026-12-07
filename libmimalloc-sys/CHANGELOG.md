@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.2.1] - 2026-12-07
+
+### Features
+
+- *(sys)* Add `mi_heap_get_theap` for mimalloc v3 ([#135](https://github.com/napi-rs/mimalloc-safe/pull/135))
 ## [0.2.0] - 2026-12-03
 
 ### Bug Fixes
