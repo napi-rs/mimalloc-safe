@@ -25,7 +25,16 @@
 //! mimalloc = { version = "*", features = ["secure"] }
 //! ```
 
-extern crate libmimalloc_sys2 as ffi;
+/// The raw bindings from `libmimalloc-sys2`, for mimalloc functions that this
+/// crate does not wrap. They call the same mimalloc as [`MiMalloc`]. Some of
+/// them need the `extended` or `v3` feature.
+///
+/// ```
+/// let p = unsafe { mimalloc_safe::ffi::mi_malloc(16) };
+/// assert!(!p.is_null());
+/// unsafe { mimalloc_safe::ffi::mi_free(p) };
+/// ```
+pub extern crate libmimalloc_sys2 as ffi;
 
 #[cfg(feature = "extended")]
 mod extended;
